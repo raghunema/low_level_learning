@@ -26,6 +26,7 @@ int launch(char **tokens) {
             int error = errno;
 
             fprintf(stderr, "Process ExecVp failure, error number: %d, error: %s\n", error, strerror(error));
+            //perror(tokens[0]);
             _exit(error); //exits the child process if execute failed
         }
 
@@ -79,7 +80,7 @@ int main(void) {
         size_t valid_len = strcspn(line, invalid_chars);
         line[valid_len] = '\0'; //replace new line with terminator?
 
-        printf("line: %s, line length: %zu\n", line, valid_len); //for debugging?
+        //printf("line: %s, line length: %zu\n", line, valid_len); //for debugging?
 
         if ((strcmp(line, "exit") == 0)) {
             run_shell = false; //keeping this for sanity's sake
@@ -108,7 +109,8 @@ int main(void) {
 
         //pass in the address of tokens, not a full copy?
         int child_process = launch(tokens);
-        
+        printf("Child Process completion status: %d\n", child_process);
+
     }
 
     free(line);
