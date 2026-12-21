@@ -82,9 +82,6 @@ int main(void) {
     // std::cout << w1 << (root->search(w1) ? " Found\n" : " Not Found\n");
 
     auto db = std::make_unique<WORD_DB>();
-    //db->upsert_word("hello");
-    //db->upsert_word("wow");
-    //db->upsert_word("world");
 
     std::vector<WordRow> words = db->select_all();
     for (const auto& v : words) {
