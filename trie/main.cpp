@@ -92,6 +92,23 @@ int main(void) {
     for (const char* w : {"hello", "hell", "hero", "her", "wow"}) {
         std::cout << w << (root->search(w) ? " Found\n" : " Not Found\n");
     } 
+
+    std::string input;
+    while (input != "q\n") {
+
+        std::getline(std::cin, input);
+        bool full_word = root->search(input);
+        bool prefix = root->prefix(input);
+
+        std::cout << input << (full_word ? " Found\n" : " Not Found\n");
+        std::cout << input << (prefix ? " Prefix Found\n" : " Prefix Not Found\n");
+
+        if (!full_word) {
+            root->insert(input);
+            db->upsert_word(input.c_str());
+        }
+    
+    };
     
     return 0;
 }
