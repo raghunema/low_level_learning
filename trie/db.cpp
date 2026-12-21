@@ -34,7 +34,7 @@ class WORD_DB {
         }
 
         int create_table(void) {
-            std::string create_table = "CREATE TABLE IF NOT EXISTS words (ID INTEGER PRIMARY KEY NOT NULL, word TEXT UNIQUE NOT NULL, count INT NOT NULL DEFAULT 0);";
+            std::string create_table = "CREATE TABLE IF NOT EXISTS words (ID INTEGER PRIMARY KEY NOT NULL, word TEXT UNIQUE NOT NULL, count INT NOT NULL DEFAULT 1);";
             exit = sqlite3_exec(word_db, create_table.c_str(), NULL, 0, &messaggeError);
 
             if (exit != SQLITE_OK) {
@@ -48,32 +48,31 @@ class WORD_DB {
             return 0;
         };
 
-        int insert_new_word(const char* word) {
+        int upsert_word(const char* word) {
 
             //write actual statement
-            std::string insert_word = "INSERT OR IGNORE INTO words (WORD, COUNT) VALUES (?, ?)";
-            sqlite3_stmt *insert_word_stmt = nullptr;
+            std::string upsert_word = "INSERT INTO words (word) VALUES (?) ON CONFLICT (word) DO UPDATE SET count = count + 1";
+            sqlite3_stmt *upsert_word_stmt = nullptr;
 
             //compile in into bytecode?
-            if (sqlite3_prepare_v2(word_db, insert_word.c_str(), -1, &insert_word_stmt, nullptr) != SQLITE_OK) {
-                std::cerr << "Insert new word statement prepare failed " << sqlite3_errmsg(word_db) << std::endl;
+            if (sqlite3_prepare_v2(word_db, upsert_word.c_str(), -1, &upsert_word_stmt, nullptr) != SQLITE_OK) {
+                std::cerr << "Upsert new word statement prepare failed " << sqlite3_errmsg(word_db) << std::endl;
                 sqlite3_close(word_db);
                 return 1;
             } else {
-                std::cout << "Insert new word statement prepared successfully" << std::endl;
+                std::cout << "Upsert new word statement prepared successfully" << std::endl;
             }
            
             //add varables into the paramertized statement
-            sqlite3_bind_text(insert_word_stmt, 1, word, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_int(insert_word_stmt, 2, 1);
+            sqlite3_bind_text(upsert_word_stmt, 1, word, -1, SQLITE_TRANSIENT);
+            // sqlite3_bind_int(upsert_word_stmt, 2, 1);
 
-            if (sqlite3_step(insert_word_stmt) != SQLITE_DONE) {
-                std::cerr << "Insert failed: " << sqlite3_errmsg(word_db) << std::endl;
+            if (sqlite3_step(upsert_word_stmt) != SQLITE_DONE) {
+                std::cerr << "Upsert failed: " << sqlite3_errmsg(word_db) << std::endl;
             }
 
-
             //clean up?
-            sqlite3_finalize(insert_word_stmt);
+            sqlite3_finalize(upsert_word_stmt);
 
             return 0;
         }
