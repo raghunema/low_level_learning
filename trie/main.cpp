@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <string>
 
+#include "db.cpp"
+
 class TrieNode {
     public:
         char ch;
@@ -72,21 +74,26 @@ class TrieNode {
         }
 };
 
-
 int main(void) {
 
     auto root = std::make_unique<TrieNode>('\0');
-    root->print_trienode_char();
 
-    root->insert("hello");
-    root->insert("hero");
+    // char* w1 = "hellox";
+    // std::cout << w1 << (root->search(w1) ? " Found\n" : " Not Found\n");
 
-    // for (const char* w : {"hello", "hell", "hero", "her", "wow"}) {
-    //     std::cout << w << (root->search(w, false) ? " Found\n" : " Not Found\n");
-    // } 
+    auto db = std::make_unique<WORD_DB>();
+    db->insert_new_word("hello");
+    db->insert_new_word("wow");
 
-    char* w1 = "hellox";
-    std::cout << w1 << (root->search(w1, false) ? " Found\n" : " Not Found\n");
+    std::vector<WordRow> words = db->select_all();
+    for (const auto& v : words) {
+        std::cout << v.id << ": " <<  v.word << " " << v.count << std::endl;
+        root->insert(v.word);
+    }
 
+    for (const char* w : {"hello", "hell", "hero", "her", "wow"}) {
+        std::cout << w << (root->search(w) ? " Found\n" : " Not Found\n");
+    } 
+    
     return 0;
 }
